@@ -1,4 +1,3 @@
-// clang-format off: keep project headers before standard headers.
 #include "renderDataPreparer.hpp"
 
 #include "spatial/geometry/geomConst.hpp"
@@ -8,9 +7,8 @@
 #include <stdexcept>
 #include <utility>
 #include <vector>
-// clang-format on
 
-namespace triangles::renderDataPreparer {
+namespace triangles::render_data_preparer {
 
 using Batches = std::array<visualizer::SceneObject, 3>;
 
@@ -99,4 +97,4 @@ std::vector<visualizer::SceneObject> prepare(const IntersectionData& intersectio
     return objects;
 }
 
-} // namespace triangles::renderDataPreparer
+} // namespace triangles::render_data_preparer

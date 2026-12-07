@@ -51,7 +51,7 @@ int main(int argc, char* argv[]) {
         std::cout.flush();
 
         visualizer::Scene scene;
-        for (auto& object : triangles::renderDataPreparer::prepare(result)) {
+        for (auto& object : triangles::render_data_preparer::prepare(result)) {
             scene.addObject(std::move(object));
         }
         const auto scenePrepared = Clock::now();
