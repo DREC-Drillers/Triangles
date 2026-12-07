@@ -88,11 +88,11 @@ TEST_P(TrianglePairIntersection,
                                  << firstOrder[2] << " second=" << secondOrder[0]
                                  << secondOrder[1] << secondOrder[2]);
                     InitPolysData input;
-                    input.data.resize(2);
+                    input.resize(2);
                     for (std::size_t vertex = 0; vertex < 3; ++vertex) {
-                        input.data[swapPair ? 1 : 0].push_back(
+                        input[swapPair ? 1 : 0].push_back(
                             transform(testCase.first.at(firstOrder.at(vertex))));
-                        input.data[swapPair ? 0 : 1].push_back(
+                        input[swapPair ? 0 : 1].push_back(
                             transform(testCase.second.at(secondOrder.at(vertex))));
                     }
                     const auto makeTriangle = [](const auto& vertices) {
@@ -106,8 +106,8 @@ TEST_P(TrianglePairIntersection,
                             point(vertices[1]),
                             point(vertices[2]));
                     };
-                    const auto first = makeTriangle(input.data[0]);
-                    const auto second = makeTriangle(input.data[1]);
+                    const auto first = makeTriangle(input[0]);
+                    const auto second = makeTriangle(input[1]);
                     EXPECT_EQ(triangles::doTrianglesIntersect(first, second),
                               testCase.intersects);
                 }

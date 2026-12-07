@@ -27,12 +27,10 @@ struct PlaneRelativeTriangle {
     TrianglePosToPlane relation;
 };
 
-constexpr double ORIENTATION_EPSILON = 1e-9;
-
 int orientationSign(double orientation) {
-    if (orientation > ORIENTATION_EPSILON)
+    if (orientation > geometry::EPSILON)
         return 1;
-    if (orientation < -ORIENTATION_EPSILON)
+    if (orientation < -geometry::EPSILON)
         return -1;
     return 0;
 }

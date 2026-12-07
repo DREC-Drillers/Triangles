@@ -1,14 +1,12 @@
 #pragma once
 
-#include <cstddef>
-
 #include "polyWorld.hpp"
 #include "polyWorldCalculator/intersections/intersectionData.hpp"
 #include "polyWorldCalculator/polyWorldCalculator.hpp"
 
 namespace triangles {
 
-class PolyProcessor {
+class PolyProcessor final {
 private:
     const PolyWorld& world_;
 
@@ -17,10 +15,16 @@ public:
     PolyProcessor(PolyWorld&&) = delete;
     PolyProcessor(const PolyWorld&&) = delete;
 
+    ~PolyProcessor() = default;
+    PolyProcessor(const PolyProcessor&) = default;
+    PolyProcessor(PolyProcessor&&) = default;
+    PolyProcessor& operator=(const PolyProcessor&) = delete;
+    PolyProcessor& operator=(PolyProcessor&&) = delete;
+
     const PolyWorld& world() const { return world_; }
 
     IntersectionData calculateIntersections() const {
-        return PolyWorldCalculator::calculateIntersections(world_);
+        return triangles::calculateIntersections(world_);
     }
 };
 

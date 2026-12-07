@@ -18,8 +18,6 @@ using geometry::vector_t;
 
 namespace {
 
-constexpr double DISTANCE_EPSILON = 1e-9;
-
 enum class RealTriangleForm { POINT, SEGMENT, TRIANGLE };
 
 RealTriangleForm
@@ -37,7 +35,7 @@ bool pointLiesInTrianglePlain(const point_t<geometry::defaultDim>& point,
     vector_t pointDir(triangle.a(), point);
 
     const auto pointDistanceToPlane = pointDir.dot(normal);
-    return std::abs(pointDistanceToPlane) <= DISTANCE_EPSILON;
+    return std::abs(pointDistanceToPlane) <= geometry::EPSILON;
 }
 
 bool doPointAndPointIntersect(const point_t<geometry::defaultDim>& firstPoint,
@@ -53,9 +51,9 @@ bool doPointAndSegmentIntersect(const point_t<geometry::defaultDim>& point,
 
     const double projection = offset.dot(unitDirection);
 
-    return unitDirection.cross(offset).length() <= DISTANCE_EPSILON &&
-           projection >= -DISTANCE_EPSILON &&
-           projection <= segment.length() + DISTANCE_EPSILON;
+    return unitDirection.cross(offset).length() <= geometry::EPSILON &&
+           projection >= -geometry::EPSILON &&
+           projection <= segment.length() + geometry::EPSILON;
 }
 
 bool doPointAndTriangleIntersect(const point_t<geometry::defaultDim>& point,
@@ -72,7 +70,7 @@ bool doPointAndTriangleIntersect(const point_t<geometry::defaultDim>& point,
         const vector_t edge(firstVert, secondVert);
 
         if ((edge.cross(vector_t(firstVert, point))).dot(normal) / edge.length() <
-            -DISTANCE_EPSILON) {
+            -geometry::EPSILON) {
             return false;
         }
     }
@@ -93,9 +91,9 @@ bool doSegmentAndSegmentIntersect(const segment_t& first, const segment_t& secon
     }
     const auto unitNormal = normal.normalized();
     if (std::abs(vector_t(first.a(), second.a()).dot(unitNormal)) >
-            DISTANCE_EPSILON ||
+            geometry::EPSILON ||
         std::abs(vector_t(first.a(), second.b()).dot(unitNormal)) >
-            DISTANCE_EPSILON) {
+            geometry::EPSILON) {
         return false;
     }
     return first.isIntersectsCoplanar(second, unitNormal);
@@ -174,7 +172,7 @@ TriangleForm toRealForm(const triangle_t<geometry::defaultDim>& triangle) {
     throw std::logic_error("Unknown triangle form");
 }
 
-struct Intersect {
+struct Intersect final {
     bool operator()(const point_t<geometry::defaultDim>& first,
                     const point_t<geometry::defaultDim>& second) const {
         return doPointAndPointIntersect(first, second);

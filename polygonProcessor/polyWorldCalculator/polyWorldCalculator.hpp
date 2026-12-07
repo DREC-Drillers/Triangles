@@ -5,10 +5,7 @@
 
 namespace triangles {
 
-class PolyWorldCalculator {
-public:
-    static IntersectionData calculateIntersections(const PolyWorld& world);
-    static IntersectionData calculateIntersections(const PolyWorld&& world) = delete;
-};
+IntersectionData calculateIntersections(const PolyWorld& world);
+IntersectionData calculateIntersections(const PolyWorld&& world) = delete;
 
 } // namespace triangles

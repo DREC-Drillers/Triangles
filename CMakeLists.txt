@@ -60,6 +60,7 @@ if(TRIANGLES_BUILD_APP)
     add_executable(triangles
         main.cpp
         parser/parser.cpp
+        polygonProcessor/renderDataPreparer.cpp
     )
 
     target_link_libraries(triangles PRIVATE

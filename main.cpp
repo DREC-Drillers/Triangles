@@ -30,8 +30,7 @@ int main(int argc, char* argv[]) {
         using Clock = std::chrono::steady_clock;
         const auto start = Clock::now();
 
-        const auto input =
-            triangles::Parser{}.parse(std::filesystem::path{arguments[1]});
+        const auto input = triangles::parse(std::filesystem::path{arguments[1]});
         const auto parsed = Clock::now();
 
         const triangles::PolyWorld world(input);
@@ -52,7 +51,7 @@ int main(int argc, char* argv[]) {
         std::cout.flush();
 
         visualizer::Scene scene;
-        for (auto& object : triangles::RenderDataPreparer::prepare(result)) {
+        for (auto& object : triangles::render_data_preparer::prepare(result)) {
             scene.addObject(std::move(object));
         }
         const auto scenePrepared = Clock::now();
