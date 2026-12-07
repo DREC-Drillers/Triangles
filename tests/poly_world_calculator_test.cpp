@@ -15,20 +15,20 @@
 
 namespace {
 
+using triangles::calculateIntersections;
 using triangles::InitPolysData;
 using triangles::PolyWorld;
-using triangles::PolyWorldCalculator;
 
 TEST(PolyWorldCalculator, RejectsSeparatedBoundsDespiteOrientationTolerance) {
     const PolyWorld world(
-        InitPolysData{{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({1, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({0, 1, 0})},
-                       {geometry::point_t<geometry::defaultDim>({0, 0, 1e-12}),
-                        geometry::point_t<geometry::defaultDim>({1, 0, 1e-12}),
-                        geometry::point_t<geometry::defaultDim>({0, 1, 1e-12})}}});
+        InitPolysData{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({1, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({0, 1, 0})},
+                      {geometry::point_t<geometry::defaultDim>({0, 0, 1e-12}),
+                       geometry::point_t<geometry::defaultDim>({1, 0, 1e-12}),
+                       geometry::point_t<geometry::defaultDim>({0, 1, 1e-12})}});
 
-    const auto result = PolyWorldCalculator::calculateIntersections(world);
+    const auto result = calculateIntersections(world);
     EXPECT_TRUE(result.intersectingPolys.empty());
     EXPECT_EQ(result.nonIntersectingPolys.size(), 2U);
 }
@@ -38,11 +38,11 @@ TEST(PolyWorldCalculator, MatchesBruteForceForMultipleSpatialGroups) {
     constexpr int GROUP_COUNT = 30;
     for (int group = 0; group < GROUP_COUNT; ++group) {
         const double x = group * 10;
-        input.data.push_back({geometry::point_t<geometry::defaultDim>({x, 0, 0}),
-                              geometry::point_t<geometry::defaultDim>({x + 2, 0, 0}),
-                              geometry::point_t<geometry::defaultDim>({x, 2, 0})});
+        input.push_back({geometry::point_t<geometry::defaultDim>({x, 0, 0}),
+                         geometry::point_t<geometry::defaultDim>({x + 2, 0, 0}),
+                         geometry::point_t<geometry::defaultDim>({x, 2, 0})});
         const double offset = group % 2 ? 1 : 3;
-        input.data.push_back(
+        input.push_back(
             {geometry::point_t<geometry::defaultDim>({x + offset, 0, 0}),
              geometry::point_t<geometry::defaultDim>({x + offset + 2, 0, 0}),
              geometry::point_t<geometry::defaultDim>({x + offset, 2, 0})});
@@ -66,7 +66,7 @@ TEST(PolyWorldCalculator, MatchesBruteForceForMultipleSpatialGroups) {
         }
     }
 
-    const auto result = PolyWorldCalculator::calculateIntersections(world);
+    const auto result = calculateIntersections(world);
     std::vector<const geometry::polygon_t<geometry::defaultDim>*> intersecting;
     std::vector<const geometry::polygon_t<geometry::defaultDim>*> nonIntersecting;
     for (std::size_t id = 0; id < polygons.size(); ++id) {
@@ -79,9 +79,9 @@ TEST(PolyWorldCalculator, MatchesBruteForceForMultipleSpatialGroups) {
 
 TEST(PolyWorld, PreservesPolygonVertices) {
     const PolyWorld world(
-        InitPolysData{{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({4, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({0, 4, 0})}}});
+        InitPolysData{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({4, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({0, 4, 0})}});
     ASSERT_EQ(world.polys().size(), 1U);
     const auto& polygon = world.polys()[0];
     ASSERT_EQ(polygon->numOfPoints(), 3U);
@@ -91,14 +91,14 @@ TEST(PolyWorld, PreservesPolygonVertices) {
 
 TEST(PolyWorldCalculator, HandlesEmptyAndSingleTriangle) {
     const PolyWorld empty(InitPolysData{});
-    const auto emptyResult = PolyWorldCalculator::calculateIntersections(empty);
+    const auto emptyResult = calculateIntersections(empty);
     EXPECT_TRUE(emptyResult.intersectingPolys.empty());
     EXPECT_TRUE(emptyResult.nonIntersectingPolys.empty());
     const PolyWorld single(
-        InitPolysData{{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({4, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({0, 4, 0})}}});
-    const auto singleResult = PolyWorldCalculator::calculateIntersections(single);
+        InitPolysData{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({4, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({0, 4, 0})}});
+    const auto singleResult = calculateIntersections(single);
     EXPECT_TRUE(singleResult.intersectingPolys.empty());
     EXPECT_EQ(singleResult.nonIntersectingPolys,
               (std::vector<const geometry::polygon_t<geometry::defaultDim>*>{
@@ -107,17 +107,17 @@ TEST(PolyWorldCalculator, HandlesEmptyAndSingleTriangle) {
 
 TEST(PolyWorldCalculator, PartitionsPointersIntoOriginalWorld) {
     const PolyWorld world(
-        InitPolysData{{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({4, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({0, 4, 0})},
-                       {geometry::point_t<geometry::defaultDim>({1, 1, -1}),
-                        geometry::point_t<geometry::defaultDim>({1, 1, 1}),
-                        geometry::point_t<geometry::defaultDim>({2, 1, 1})},
-                       {geometry::point_t<geometry::defaultDim>({10, 10, 0}),
-                        geometry::point_t<geometry::defaultDim>({11, 10, 0}),
-                        geometry::point_t<geometry::defaultDim>({10, 11, 0})}}});
+        InitPolysData{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({4, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({0, 4, 0})},
+                      {geometry::point_t<geometry::defaultDim>({1, 1, -1}),
+                       geometry::point_t<geometry::defaultDim>({1, 1, 1}),
+                       geometry::point_t<geometry::defaultDim>({2, 1, 1})},
+                      {geometry::point_t<geometry::defaultDim>({10, 10, 0}),
+                       geometry::point_t<geometry::defaultDim>({11, 10, 0}),
+                       geometry::point_t<geometry::defaultDim>({10, 11, 0})}});
     const auto* original = world.polys().data();
-    const auto result = PolyWorldCalculator::calculateIntersections(world);
+    const auto result = calculateIntersections(world);
     EXPECT_EQ(result.intersectingPolys,
               (std::vector<const geometry::polygon_t<geometry::defaultDim>*>{
                   world.polys()[0].get(), world.polys()[1].get()}));
@@ -125,7 +125,7 @@ TEST(PolyWorldCalculator, PartitionsPointersIntoOriginalWorld) {
               (std::vector<const geometry::polygon_t<geometry::defaultDim>*>{
                   world.polys()[2].get()}));
     EXPECT_EQ(world.polys().data(), original);
-    const auto repeated = PolyWorldCalculator::calculateIntersections(world);
+    const auto repeated = calculateIntersections(world);
     EXPECT_EQ(repeated.intersectingPolys, result.intersectingPolys);
     EXPECT_EQ(repeated.nonIntersectingPolys, result.nonIntersectingPolys);
 }
@@ -133,12 +133,12 @@ TEST(PolyWorldCalculator, PartitionsPointersIntoOriginalWorld) {
 TEST(PolyWorldCalculator, ReportsEachIntersectingPolygonOnce) {
     InitPolysData input;
     for (int i = 0; i < 4; ++i) {
-        input.data.push_back({geometry::point_t<geometry::defaultDim>({0, 0, 0}),
-                              geometry::point_t<geometry::defaultDim>({4, 0, 0}),
-                              geometry::point_t<geometry::defaultDim>({0, 4, 0})});
+        input.push_back({geometry::point_t<geometry::defaultDim>({0, 0, 0}),
+                         geometry::point_t<geometry::defaultDim>({4, 0, 0}),
+                         geometry::point_t<geometry::defaultDim>({0, 4, 0})});
     }
     const PolyWorld world(input);
-    const auto result = PolyWorldCalculator::calculateIntersections(world);
+    const auto result = calculateIntersections(world);
     EXPECT_TRUE(result.nonIntersectingPolys.empty());
     ASSERT_EQ(result.intersectingPolys.size(), world.polys().size());
     for (std::size_t i = 0; i < world.polys().size(); ++i) {
@@ -147,32 +147,30 @@ TEST(PolyWorldCalculator, ReportsEachIntersectingPolygonOnce) {
 }
 
 TEST(PolyWorldCalculator, RejectsUnsupportedPolygonIncludingLastElement) {
-    InitPolysData input{{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
-                          geometry::point_t<geometry::defaultDim>({1, 0, 0}),
-                          geometry::point_t<geometry::defaultDim>({1, 1, 0}),
-                          geometry::point_t<geometry::defaultDim>({0, 1, 0})}}};
+    InitPolysData input{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
+                         geometry::point_t<geometry::defaultDim>({1, 0, 0}),
+                         geometry::point_t<geometry::defaultDim>({1, 1, 0}),
+                         geometry::point_t<geometry::defaultDim>({0, 1, 0})}};
     const PolyWorld quad(input);
-    EXPECT_THROW(PolyWorldCalculator::calculateIntersections(quad),
-                 std::invalid_argument);
+    EXPECT_THROW(calculateIntersections(quad), std::invalid_argument);
 
-    input.data.insert(input.data.begin(),
-                      {geometry::point_t<geometry::defaultDim>({0, 0, 0}),
-                       geometry::point_t<geometry::defaultDim>({4, 0, 0}),
-                       geometry::point_t<geometry::defaultDim>({0, 4, 0})});
+    input.insert(input.begin(),
+                 {geometry::point_t<geometry::defaultDim>({0, 0, 0}),
+                  geometry::point_t<geometry::defaultDim>({4, 0, 0}),
+                  geometry::point_t<geometry::defaultDim>({0, 4, 0})});
     const PolyWorld mixed(input);
-    EXPECT_THROW(PolyWorldCalculator::calculateIntersections(mixed),
-                 std::invalid_argument);
+    EXPECT_THROW(calculateIntersections(mixed), std::invalid_argument);
 }
 
 TEST(PolyWorldCalculator, HandlesDisjointCoplanarTriangles) {
     const PolyWorld world(
-        InitPolysData{{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({1, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({0, 1, 0})},
-                       {geometry::point_t<geometry::defaultDim>({2, 2, 0}),
-                        geometry::point_t<geometry::defaultDim>({3, 2, 0}),
-                        geometry::point_t<geometry::defaultDim>({2, 3, 0})}}});
-    const auto result = PolyWorldCalculator::calculateIntersections(world);
+        InitPolysData{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({1, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({0, 1, 0})},
+                      {geometry::point_t<geometry::defaultDim>({2, 2, 0}),
+                       geometry::point_t<geometry::defaultDim>({3, 2, 0}),
+                       geometry::point_t<geometry::defaultDim>({2, 3, 0})}});
+    const auto result = calculateIntersections(world);
     EXPECT_TRUE(result.intersectingPolys.empty());
     EXPECT_EQ(result.nonIntersectingPolys,
               (std::vector<const geometry::polygon_t<geometry::defaultDim>*>{
@@ -181,13 +179,13 @@ TEST(PolyWorldCalculator, HandlesDisjointCoplanarTriangles) {
 
 TEST(PolyWorldCalculator, HandlesTrianglesOnParallelPlanes) {
     const PolyWorld world(
-        InitPolysData{{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({4, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({0, 4, 0})},
-                       {geometry::point_t<geometry::defaultDim>({0, 0, 1}),
-                        geometry::point_t<geometry::defaultDim>({4, 0, 1}),
-                        geometry::point_t<geometry::defaultDim>({0, 4, 1})}}});
-    const auto result = PolyWorldCalculator::calculateIntersections(world);
+        InitPolysData{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({4, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({0, 4, 0})},
+                      {geometry::point_t<geometry::defaultDim>({0, 0, 1}),
+                       geometry::point_t<geometry::defaultDim>({4, 0, 1}),
+                       geometry::point_t<geometry::defaultDim>({0, 4, 1})}});
+    const auto result = calculateIntersections(world);
     EXPECT_TRUE(result.intersectingPolys.empty());
     EXPECT_EQ(result.nonIntersectingPolys,
               (std::vector<const geometry::polygon_t<geometry::defaultDim>*>{
@@ -196,28 +194,28 @@ TEST(PolyWorldCalculator, HandlesTrianglesOnParallelPlanes) {
 
 TEST(PolyWorldCalculator, PartitionsInterleavedIndependentGroupsInInputOrder) {
     const PolyWorld world(
-        InitPolysData{{{geometry::point_t<geometry::defaultDim>({-10, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({-9, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({-10, 1, 0})},
-                       {geometry::point_t<geometry::defaultDim>({0, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({4, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({0, 4, 0})},
-                       {geometry::point_t<geometry::defaultDim>({20, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({24, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({20, 4, 0})},
-                       {geometry::point_t<geometry::defaultDim>({10, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({11, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({10, 1, 0})},
-                       {geometry::point_t<geometry::defaultDim>({1, 1, -1}),
-                        geometry::point_t<geometry::defaultDim>({1, 1, 1}),
-                        geometry::point_t<geometry::defaultDim>({2, 1, 1})},
-                       {geometry::point_t<geometry::defaultDim>({21, 1, -1}),
-                        geometry::point_t<geometry::defaultDim>({21, 1, 1}),
-                        geometry::point_t<geometry::defaultDim>({22, 1, 1})},
-                       {geometry::point_t<geometry::defaultDim>({30, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({31, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({30, 1, 0})}}});
-    const auto result = PolyWorldCalculator::calculateIntersections(world);
+        InitPolysData{{geometry::point_t<geometry::defaultDim>({-10, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({-9, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({-10, 1, 0})},
+                      {geometry::point_t<geometry::defaultDim>({0, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({4, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({0, 4, 0})},
+                      {geometry::point_t<geometry::defaultDim>({20, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({24, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({20, 4, 0})},
+                      {geometry::point_t<geometry::defaultDim>({10, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({11, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({10, 1, 0})},
+                      {geometry::point_t<geometry::defaultDim>({1, 1, -1}),
+                       geometry::point_t<geometry::defaultDim>({1, 1, 1}),
+                       geometry::point_t<geometry::defaultDim>({2, 1, 1})},
+                      {geometry::point_t<geometry::defaultDim>({21, 1, -1}),
+                       geometry::point_t<geometry::defaultDim>({21, 1, 1}),
+                       geometry::point_t<geometry::defaultDim>({22, 1, 1})},
+                      {geometry::point_t<geometry::defaultDim>({30, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({31, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({30, 1, 0})}});
+    const auto result = calculateIntersections(world);
     EXPECT_EQ(result.intersectingPolys,
               (std::vector<const geometry::polygon_t<geometry::defaultDim>*>{
                   world.polys()[1].get(),
@@ -235,58 +233,56 @@ TEST(PolyWorldCalculator, PartitionsInterleavedIndependentGroupsInInputOrder) {
 
 namespace {
 
+using triangles::calculateIntersections;
 using triangles::InitPolysData;
 using triangles::PolyWorld;
-using triangles::PolyWorldCalculator;
 
 TEST(PolyWorldCalculator, ChecksIntersectingPolygons) {
     const PolyWorld world(
-        InitPolysData{{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({4, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({0, 4, 0})},
-                       {geometry::point_t<geometry::defaultDim>({1, 1, -1}),
-                        geometry::point_t<geometry::defaultDim>({1, 1, 1}),
-                        geometry::point_t<geometry::defaultDim>({2, 1, 1})}}});
+        InitPolysData{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({4, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({0, 4, 0})},
+                      {geometry::point_t<geometry::defaultDim>({1, 1, -1}),
+                       geometry::point_t<geometry::defaultDim>({1, 1, 1}),
+                       geometry::point_t<geometry::defaultDim>({2, 1, 1})}});
 
-    const auto result = PolyWorldCalculator::calculateIntersections(world);
+    const auto result = calculateIntersections(world);
     EXPECT_EQ(result.intersectingPolys.size(), 2U);
 }
 
 TEST(PolyWorldCalculator, ChecksDisjointPolygons) {
     const PolyWorld world(
-        InitPolysData{{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({1, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({0, 1, 0})},
-                       {geometry::point_t<geometry::defaultDim>({2, 2, 0}),
-                        geometry::point_t<geometry::defaultDim>({3, 2, 0}),
-                        geometry::point_t<geometry::defaultDim>({2, 3, 0})}}});
+        InitPolysData{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({1, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({0, 1, 0})},
+                      {geometry::point_t<geometry::defaultDim>({2, 2, 0}),
+                       geometry::point_t<geometry::defaultDim>({3, 2, 0}),
+                       geometry::point_t<geometry::defaultDim>({2, 3, 0})}});
 
-    const auto result = PolyWorldCalculator::calculateIntersections(world);
+    const auto result = calculateIntersections(world);
     EXPECT_TRUE(result.intersectingPolys.empty());
 }
 
 TEST(PolyWorldCalculator, RejectsUnsupportedPolygonInEitherPosition) {
     const PolyWorld world(
-        InitPolysData{{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({1, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({0, 1, 0})},
-                       {geometry::point_t<geometry::defaultDim>({0, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({1, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({1, 1, 0}),
-                        geometry::point_t<geometry::defaultDim>({0, 1, 0})}}});
+        InitPolysData{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({1, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({0, 1, 0})},
+                      {geometry::point_t<geometry::defaultDim>({0, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({1, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({1, 1, 0}),
+                       geometry::point_t<geometry::defaultDim>({0, 1, 0})}});
 
-    EXPECT_THROW(PolyWorldCalculator::calculateIntersections(world),
-                 std::invalid_argument);
+    EXPECT_THROW(calculateIntersections(world), std::invalid_argument);
     const PolyWorld reversed(
-        InitPolysData{{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({1, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({1, 1, 0}),
-                        geometry::point_t<geometry::defaultDim>({0, 1, 0})},
-                       {geometry::point_t<geometry::defaultDim>({0, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({1, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({0, 1, 0})}}});
-    EXPECT_THROW(PolyWorldCalculator::calculateIntersections(reversed),
-                 std::invalid_argument);
+        InitPolysData{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({1, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({1, 1, 0}),
+                       geometry::point_t<geometry::defaultDim>({0, 1, 0})},
+                      {geometry::point_t<geometry::defaultDim>({0, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({1, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({0, 1, 0})}});
+    EXPECT_THROW(calculateIntersections(reversed), std::invalid_argument);
 }
 
 } // namespace
@@ -295,18 +291,28 @@ namespace {
 
 static_assert(
     std::has_virtual_destructor_v<geometry::polygon_t<geometry::defaultDim>>);
+template <typename World>
+concept CanAccessPolys = requires {
+    std::declval<World>().polys();
+};
+
+static_assert(CanAccessPolys<PolyWorld&>);
+static_assert(CanAccessPolys<const PolyWorld&>);
+static_assert(!CanAccessPolys<PolyWorld>);
+static_assert(!CanAccessPolys<const PolyWorld>);
+
 static_assert(!std::is_copy_constructible_v<PolyWorld>);
 static_assert(std::is_nothrow_move_constructible_v<PolyWorld>);
 
 TEST(PolyWorld, PreservesTriangleTypeAndSupportsOtherPolygons) {
     const PolyWorld world(
-        InitPolysData{{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({1, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({0, 1, 0})},
-                       {geometry::point_t<geometry::defaultDim>({0, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({1, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({1, 1, 0}),
-                        geometry::point_t<geometry::defaultDim>({0, 1, 0})}}});
+        InitPolysData{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({1, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({0, 1, 0})},
+                      {geometry::point_t<geometry::defaultDim>({0, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({1, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({1, 1, 0}),
+                       geometry::point_t<geometry::defaultDim>({0, 1, 0})}});
     ASSERT_NE(dynamic_cast<const geometry::triangle_t<geometry::defaultDim>*>(
                   world.polys()[0].get()),
               nullptr);
@@ -318,13 +324,13 @@ TEST(PolyWorld, PreservesTriangleTypeAndSupportsOtherPolygons) {
 
 TEST(PolyWorld, MovingPreservesOwnedPolygonAddresses) {
     PolyWorld source(
-        InitPolysData{{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({1, 0, 0}),
-                        geometry::point_t<geometry::defaultDim>({0, 1, 0})}}});
+        InitPolysData{{geometry::point_t<geometry::defaultDim>({0, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({1, 0, 0}),
+                       geometry::point_t<geometry::defaultDim>({0, 1, 0})}});
     const auto* polygon = source.polys()[0].get();
     const PolyWorld destination(std::move(source));
     EXPECT_EQ(destination.polys()[0].get(), polygon);
-    const auto result = PolyWorldCalculator::calculateIntersections(destination);
+    const auto result = calculateIntersections(destination);
     ASSERT_EQ(result.nonIntersectingPolys.size(), 1U);
     EXPECT_EQ(result.nonIntersectingPolys[0], polygon);
 }

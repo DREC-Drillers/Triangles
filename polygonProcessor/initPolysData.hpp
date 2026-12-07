@@ -8,10 +8,7 @@ import geometry;
 
 namespace triangles {
 
-struct InitPolysData {
-    using PolygonPoints = std::vector<geometry::point_t<geometry::defaultDim>>;
-
-    std::vector<PolygonPoints> data;
-};
+using PolygonPoints = std::vector<geometry::point_t<geometry::defaultDim>>;
+using InitPolysData = std::vector<PolygonPoints>;
 
 } // namespace triangles

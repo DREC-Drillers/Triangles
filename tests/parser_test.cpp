@@ -12,27 +12,27 @@
 
 namespace {
 
-static_assert(std::is_same_v<triangles::InitPolysData::PolygonPoints::value_type,
+static_assert(std::is_same_v<triangles::PolygonPoints::value_type,
                              geometry::point_t<geometry::defaultDim>>);
 
 triangles::InitPolysData parse(const std::string& source) {
     auto tokens = lexer::Lexer(source, "scene.txt").tokenize();
-    return triangles::Parser{}.parse(tokens);
+    return triangles::parse(tokens);
 }
 
 TEST(Parser, ReadsIntegerAndFractionalCoordinates) {
     const auto result = parse("3\n0 -2 3\n0.5 -1.25 +2.5\n4 5 6");
-    ASSERT_EQ(result.data.size(), 1U);
-    ASSERT_EQ(result.data[0].size(), 3U);
-    EXPECT_DOUBLE_EQ(result.data[0][0].x(), 0);
-    EXPECT_DOUBLE_EQ(result.data[0][0].y(), -2);
-    EXPECT_DOUBLE_EQ(result.data[0][0].z(), 3);
-    EXPECT_DOUBLE_EQ(result.data[0][1].x(), 0.5);
-    EXPECT_DOUBLE_EQ(result.data[0][1].y(), -1.25);
-    EXPECT_DOUBLE_EQ(result.data[0][1].z(), 2.5);
-    EXPECT_DOUBLE_EQ(result.data[0][2].x(), 4);
-    EXPECT_DOUBLE_EQ(result.data[0][2].y(), 5);
-    EXPECT_DOUBLE_EQ(result.data[0][2].z(), 6);
+    ASSERT_EQ(result.size(), 1U);
+    ASSERT_EQ(result[0].size(), 3U);
+    EXPECT_DOUBLE_EQ(result[0][0].x(), 0);
+    EXPECT_DOUBLE_EQ(result[0][0].y(), -2);
+    EXPECT_DOUBLE_EQ(result[0][0].z(), 3);
+    EXPECT_DOUBLE_EQ(result[0][1].x(), 0.5);
+    EXPECT_DOUBLE_EQ(result[0][1].y(), -1.25);
+    EXPECT_DOUBLE_EQ(result[0][1].z(), 2.5);
+    EXPECT_DOUBLE_EQ(result[0][2].x(), 4);
+    EXPECT_DOUBLE_EQ(result[0][2].y(), 5);
+    EXPECT_DOUBLE_EQ(result[0][2].z(), 6);
 }
 
 TEST(Parser, ReadsPolygonsWithDifferentVertexCountsUntilEnd) {
@@ -40,47 +40,47 @@ TEST(Parser, ReadsPolygonsWithDifferentVertexCountsUntilEnd) {
                                "4 0 0 1 2 0 1 2 2 1 0 2 1\n"
                                "5 0 0 2 2 0 2 3 1 2 1 3 2 -1 1 2 \t\n")
                       .tokenize();
-    const auto result = triangles::Parser{}.parse(tokens);
-    ASSERT_EQ(result.data.size(), 3U);
-    ASSERT_EQ(result.data[0].size(), 3U);
-    ASSERT_EQ(result.data[1].size(), 4U);
-    ASSERT_EQ(result.data[2].size(), 5U);
-    EXPECT_DOUBLE_EQ(result.data[0][1].x(), 2);
-    EXPECT_DOUBLE_EQ(result.data[1][3].y(), 2);
-    EXPECT_DOUBLE_EQ(result.data[1][3].z(), 1);
-    EXPECT_DOUBLE_EQ(result.data[2][4].x(), -1);
-    EXPECT_DOUBLE_EQ(result.data[2][4].y(), 1);
-    EXPECT_DOUBLE_EQ(result.data[2][4].z(), 2);
+    const auto result = triangles::parse(tokens);
+    ASSERT_EQ(result.size(), 3U);
+    ASSERT_EQ(result[0].size(), 3U);
+    ASSERT_EQ(result[1].size(), 4U);
+    ASSERT_EQ(result[2].size(), 5U);
+    EXPECT_DOUBLE_EQ(result[0][1].x(), 2);
+    EXPECT_DOUBLE_EQ(result[1][3].y(), 2);
+    EXPECT_DOUBLE_EQ(result[1][3].z(), 1);
+    EXPECT_DOUBLE_EQ(result[2][4].x(), -1);
+    EXPECT_DOUBLE_EQ(result[2][4].y(), 1);
+    EXPECT_DOUBLE_EQ(result[2][4].z(), 2);
     EXPECT_TRUE(tokens.atEnd());
 }
 
 TEST(Parser, ReadsAdjacentPolygonsWithSameVertexCount) {
     const auto result = parse("3 0 0 0 2 0 0 0 2 0 3 0 0 5 2 0 5 0 2 5");
-    ASSERT_EQ(result.data.size(), 2U);
-    ASSERT_EQ(result.data[0].size(), 3U);
-    ASSERT_EQ(result.data[1].size(), 3U);
-    EXPECT_DOUBLE_EQ(result.data[0][2].z(), 0);
-    EXPECT_DOUBLE_EQ(result.data[1][0].z(), 5);
-    EXPECT_DOUBLE_EQ(result.data[1][2].z(), 5);
+    ASSERT_EQ(result.size(), 2U);
+    ASSERT_EQ(result[0].size(), 3U);
+    ASSERT_EQ(result[1].size(), 3U);
+    EXPECT_DOUBLE_EQ(result[0][2].z(), 0);
+    EXPECT_DOUBLE_EQ(result[1][0].z(), 5);
+    EXPECT_DOUBLE_EQ(result[1][2].z(), 5);
 }
 
 TEST(Parser, ProducesGeneralFunctionsPoints) {
     const auto result = parse("3 0 0 0 3 0 0 0 4 0");
-    ASSERT_EQ(result.data.size(), 1U);
-    ASSERT_EQ(result.data[0].size(), 3U);
-    EXPECT_DOUBLE_EQ(result.data[0][0].distance(result.data[0][1]), 3);
-    EXPECT_DOUBLE_EQ(result.data[0][1].distance(result.data[0][2]), 5);
+    ASSERT_EQ(result.size(), 1U);
+    ASSERT_EQ(result[0].size(), 3U);
+    EXPECT_DOUBLE_EQ(result[0][0].distance(result[0][1]), 3);
+    EXPECT_DOUBLE_EQ(result[0][1].distance(result[0][2]), 5);
 }
 
 TEST(Parser, PreservesConcavePolygonVertexOrder) {
     const auto result = parse("5 0 0 0 2 0 0 1 1 0 2 2 0 0 2 0");
-    ASSERT_EQ(result.data.size(), 1U);
-    ASSERT_EQ(result.data[0].size(), 5U);
-    EXPECT_DOUBLE_EQ(result.data[0][1].x(), 2);
-    EXPECT_DOUBLE_EQ(result.data[0][2].x(), 1);
-    EXPECT_DOUBLE_EQ(result.data[0][2].y(), 1);
-    EXPECT_DOUBLE_EQ(result.data[0][3].x(), 2);
-    EXPECT_DOUBLE_EQ(result.data[0][4].y(), 2);
+    ASSERT_EQ(result.size(), 1U);
+    ASSERT_EQ(result[0].size(), 5U);
+    EXPECT_DOUBLE_EQ(result[0][1].x(), 2);
+    EXPECT_DOUBLE_EQ(result[0][2].x(), 1);
+    EXPECT_DOUBLE_EQ(result[0][2].y(), 1);
+    EXPECT_DOUBLE_EQ(result[0][3].x(), 2);
+    EXPECT_DOUBLE_EQ(result[0][4].y(), 2);
 }
 
 class InvalidParserInput : public testing::TestWithParam<const char*> {};
@@ -133,32 +133,31 @@ TEST(Parser, ReportsMissingCoordinateInSecondPolygon) {
 }
 
 TEST(Parser, ReadsMixedPolygonsFromFile) {
-    const auto result = triangles::Parser{}.parse(
+    const auto result = triangles::parse(
         std::filesystem::path(TRIANGLES_TEST_DATA_DIR) / "mixed_polygons.txt");
-    ASSERT_EQ(result.data.size(), 3U);
+    ASSERT_EQ(result.size(), 3U);
     const std::array<std::size_t, 3> vertexCounts{3, 4, 5};
     for (std::size_t polygon = 0; polygon < vertexCounts.size(); ++polygon) {
-        EXPECT_EQ(result.data[polygon].size(), vertexCounts.at(polygon));
+        EXPECT_EQ(result[polygon].size(), vertexCounts.at(polygon));
     }
-    EXPECT_DOUBLE_EQ(result.data[2][4].x(), -1);
-    EXPECT_DOUBLE_EQ(result.data[2][4].y(), 1);
-    EXPECT_DOUBLE_EQ(result.data[2][4].z(), 2);
+    EXPECT_DOUBLE_EQ(result[2][4].x(), -1);
+    EXPECT_DOUBLE_EQ(result[2][4].y(), 1);
+    EXPECT_DOUBLE_EQ(result[2][4].z(), 2);
 }
 
 TEST(Parser, ReadsSceneCoordinatesFromFile) {
-    const auto result = triangles::Parser{}.parse(
+    const auto result = triangles::parse(
         std::filesystem::path(TRIANGLES_TEST_DATA_DIR) / "triangle.txt");
-    ASSERT_EQ(result.data.size(), 1U);
-    ASSERT_EQ(result.data[0].size(), 3U);
-    EXPECT_DOUBLE_EQ(result.data[0][1].x(), 2);
-    EXPECT_DOUBLE_EQ(result.data[0][2].y(), 2);
+    ASSERT_EQ(result.size(), 1U);
+    ASSERT_EQ(result[0].size(), 3U);
+    EXPECT_DOUBLE_EQ(result[0][1].x(), 2);
+    EXPECT_DOUBLE_EQ(result[0][2].y(), 2);
 }
 
 TEST(Parser, RejectsMissingFile) {
-    EXPECT_THROW(
-        triangles::Parser{}.parse(std::filesystem::path(TRIANGLES_TEST_DATA_DIR) /
+    EXPECT_THROW(triangles::parse(std::filesystem::path(TRIANGLES_TEST_DATA_DIR) /
                                   "nonexistent-directory/scene.txt"),
-        std::runtime_error);
+                 std::runtime_error);
 }
 
 } // namespace

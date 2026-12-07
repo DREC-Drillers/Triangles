@@ -1,8 +1,6 @@
 #pragma once
 
-#include <cstddef>
 #include <memory>
-#include <utility>
 #include <vector>
 
 #include "initPolysData.hpp"
@@ -12,15 +10,16 @@ import geometry;
 
 namespace triangles {
 
-class PolyWorld {
-private:
-    std::vector<std::unique_ptr<geometry::polygon_t<geometry::defaultDim>>> polys_;
+class PolyWorld final {
+    using Storage =
+        std::vector<std::unique_ptr<geometry::polygon_t<geometry::defaultDim>>>;
+    Storage polys_;
 
 public:
     explicit PolyWorld(const InitPolysData& initData) {
-        polys_.reserve(initData.data.size());
+        polys_.reserve(initData.size());
 
-        for (const auto& vertices : initData.data) {
+        for (const auto& vertices : initData) {
             if (vertices.size() == 3) {
                 polys_.push_back(
                     std::make_unique<geometry::triangle_t<geometry::defaultDim>>(
@@ -41,10 +40,8 @@ public:
     PolyWorld(PolyWorld&&) = default;
     PolyWorld& operator=(PolyWorld&&) = default;
 
-    const std::vector<std::unique_ptr<geometry::polygon_t<geometry::defaultDim>>>&
-    polys() const {
-        return polys_;
-    }
+    const Storage& polys() const& { return polys_; }
+    const Storage& polys() const&& = delete;
 };
 
 } // namespace triangles

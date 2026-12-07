@@ -36,8 +36,7 @@ Bvh prepareBvh(const PolyWorld& world) {
 
 } // namespace
 
-IntersectionData
-PolyWorldCalculator::calculateIntersections(const PolyWorld& world) {
+IntersectionData calculateIntersections(const PolyWorld& world) {
     IntersectionData intersections{};
 
     const auto& polys = world.polys();
